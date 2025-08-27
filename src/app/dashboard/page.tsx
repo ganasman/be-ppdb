@@ -3,72 +3,23 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from "next/navigation";
 
+import { 
+  CalendarDays, 
+  Users, 
+  School, 
+  BarChart3, 
+  Download, 
+  Edit, 
+  Save, 
+  X,
+  Filter,
+  Plus,
+  Search,
+  Eye
+} from 'lucide-react';
+import Link from 'next/link';
 
-// SVG Icons as components
-const CalendarDays = ({ size = 24, className = "" }) => (
-  <svg width={size} height={size} className={className} fill="currentColor" viewBox="0 0 24 24">
-    <path d="M7 11h2v2H7zm0 4h2v2H7zm4-4h2v2h-2zm0 4h2v2h-2zm4-4h2v2h-2zm0 4h2v2h-2z"/>
-    <path d="M5 22h14c1.103 0 2-.897 2-2V6c0-1.103-.897-2-2-2h-2V2h-2v2H9V2H7v2H5c-1.103 0-2 .897-2 2v14c0 1.103.897 2 2 2zM19 8l.001 12H5V8h14z"/>
-  </svg>
-);
 
-const Users = ({ size = 24, className = "" }) => (
-  <svg width={size} height={size} className={className} fill="currentColor" viewBox="0 0 24 24">
-    <path d="M16.604 11.048a5.67 5.67 0 0 0 .751-3.44c-.179-1.784-1.175-3.361-2.803-4.44l-1.105 1.666c1.119.742 1.8 1.799 1.918 2.974a3.693 3.693 0 0 1-1.072 2.986l-1.192 1.192 1.618.475C18.951 13.701 19 17.957 19 18h2c0-1.789-.956-5.285-4.396-6.952z"/>
-    <path d="M9.5 12c2.206 0 4-1.794 4-4s-1.794-4-4-4-4 1.794-4 4 1.794 4 4 4zm0-6c1.103 0 2 .897 2 2s-.897 2-2 2-2-.897-2-2 .897-2 2-2zm1.5 7H8c-3.309 0-6 2.691-6 6v1h2v-1c0-2.206 1.794-4 4-4h3c2.206 0 4 1.794 4 4v1h2v-1c0-3.309-2.691-6-6-6z"/>
-  </svg>
-);
-
-const School = ({ size = 24, className = "" }) => (
-  <svg width={size} height={size} className={className} fill="currentColor" viewBox="0 0 24 24">
-    <path d="M21 10h-2V4h1V2H4v2h1v6H3a1 1 0 0 0-1 1v9h20v-9a1 1 0 0 0-1-1zM8 4h8v6H8V4zM4 12h16v7H4v-7z"/>
-    <path d="M6 14h4v3H6zm8 0h4v3h-4z"/>
-  </svg>
-);
-
-const BarChart3 = ({ size = 24, className = "" }) => (
-  <svg width={size} height={size} className={className} fill="currentColor" viewBox="0 0 24 24">
-    <path d="M6 21H3a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1zm7 0h-3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1zm7 0h-3a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1z"/>
-  </svg>
-);
-
-const Download = ({ size = 24, className = "" }) => (
-  <svg width={size} height={size} className={className} fill="currentColor" viewBox="0 0 24 24">
-    <path d="M12 16l4-5h-3V4h-2v7H8z"/>
-    <path d="M20 18H4v-7H2v7c0 1.103.897 2 2 2h16c1.103 0 2-.897 2-2v-7h-2v7z"/>
-  </svg>
-);
-
-const Edit = ({ size = 24, className = "" }) => (
-  <svg width={size} height={size} className={className} fill="currentColor" viewBox="0 0 24 24">
-    <path d="m7 17.013 4.413-.015 9.632-9.54c.378-.378.586-.88.586-1.414s-.208-1.036-.586-1.414l-1.586-1.586c-.756-.756-2.075-.752-2.825-.003L7 12.583v4.43zM18.045 4.458l1.589 1.583-1.597 1.582-1.586-1.585 1.594-1.58zM9 13.417l6.03-5.973 1.586 1.586-6.029 5.971L9 15.006v-1.589z"/>
-    <path d="M5 21h14c1.103 0 2-.897 2-2v-8.668l-2 2V19H8.158c-.026 0-.053.01-.079.01-.033 0-.066-.009-.1-.01H5V5h6.847l2-2H5c-1.103 0-2 .897-2 2v14c0 1.103.897 2 2 2z"/>
-  </svg>
-);
-
-const Save = ({ size = 24, className = "" }) => (
-  <svg width={size} height={size} className={className} fill="currentColor" viewBox="0 0 24 24">
-    <path d="M5 21h14a2 2 0 0 0 2-2V8a1 1 0 0 0-.29-.71l-4-4A1 1 0 0 0 16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2zM9 5h4v2H9zm6 14H9v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1z"/>
-  </svg>
-);
-
-const X = ({ size = 24, className = "" }) => (
-  <svg width={size} height={size} className={className} fill="currentColor" viewBox="0 0 24 24">
-    <path d="m16.192 6.344-4.243 4.242-4.242-4.242-1.414 1.414L10.535 12l-4.242 4.242 1.414 1.414 4.242-4.242 4.243 4.242 1.414-1.414L13.364 12l4.242-4.242z"/>
-  </svg>
-);
-
-const Filter = ({ size = 24, className = "" }) => (
-  <svg width={size} height={size} className={className} fill="currentColor" viewBox="0 0 24 24">
-    <path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/>
-  </svg>
-);
-
-const Search = ({ size = 24, className = "" }) => (
-  <svg width={size} height={size} className={className} fill="currentColor" viewBox="0 0 24 24">
-    <path d="M10 18a7.952 7.952 0 0 0 4.897-1.688l4.396 4.396 1.414-1.414-4.396-4.396A7.952 7.952 0 0 0 18 10c0-4.411-3.589-8-8-8s-8 3.589-8 8 3.589 8 8 8zm0-14c3.309 0 6 2.691 6 6s-2.691 6-6 6-6-2.691-6-6 2.691-6 6-6z"/>
-  </svg>
-);
 
 const Dashboard = () => {
   const [activeTab, setActiveTab] = useState('siswa');
@@ -77,6 +28,8 @@ const Dashboard = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [editingId, setEditingId] = useState(null);
   const [editData, setEditData] = useState({});
+  const router = useRouter();
+
 
   // Sample data - in real app this would come from API
   const [siswaData, setSiswaData] = useState([
@@ -692,12 +645,11 @@ const Dashboard = () => {
               <Download size={20} />
               <span>Export Excel</span>
             </button>
-            <button
-              onClick={() => router.push("/form")}
-              className="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
-            >
+            
+            <Link href="/tambah_data" className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors">
               <span>Tambah Data</span>
-            </button>
+            </Link>
+
           </div>
         </div>
       </div>
@@ -811,7 +763,7 @@ const Dashboard = () => {
                   : 'border-transparent text-gray-400 hover:text-gray-300'
               }`}
             >
-              Data Siswa SMK
+              Data Siswa
             </button>
             <button
               onClick={() => setActiveTab('kunjungan-smk')}
