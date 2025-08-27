@@ -1,0 +1,162 @@
+// =====================
+// GENERATOR & DATASOURCE
+// =====================
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =====================
+// ENUMS
+// =====================
+enum UraianKunjungan {
+  KERJASAMA
+  KUNJUNGAN
+  SOSIALISASI
+  EVENT
+  WORKSHOP
+}
+
+enum UraianSiswa {
+  PENDAFTARAN
+  KUNJUNGAN
+  MUTASI
+}
+
+enum TujuanSekolah {
+  SMP
+  SMA
+  SMK
+}
+
+enum Status {
+  PENDING
+  LANJUT
+  SELESAI
+}
+
+// =====================
+// SISWA (ENTITAS UTAMA)
+// =====================
+model Siswa {
+  id_siswa         Int                 @id @default(autoincrement())
+  uraian_kegiatan  UraianSiswa
+  nama_siswa       String
+  asal_sekolah     String
+  no_whatsapp      String
+  catatan_lanjutan String?
+  status           Status
+  created_at       DateTime            @default(now())
+  update_at        DateTime            @updatedAt
+
+  // Relasi
+  kunjunganSmk       KunjunganSmk[]
+  kunjunganGabungan  KunjunganGabungan[]
+}
+
+// =====================
+// KUNJUNGAN SMK
+// =====================
+model KunjunganSmk {
+  id_kunjungan      Int             @id @default(autoincrement())
+  platform          String          // ex: "Online" / "Offline"
+  uraian_kegiatan   UraianKunjungan
+  diterima_oleh     String
+  tanggal_kunjungan DateTime
+  catatan_lanjutan  String?
+  status            Status
+  created_at        DateTime        @default(now())
+  update_at         DateTime        @updatedAt
+
+  // Relasi ke siswa
+  siswaId Int
+  siswa   Siswa          @relation(fields: [siswaId], references: [id_siswa], onDelete: Cascade)
+}
+
+// =====================
+// KUNJUNGAN GABUNGAN
+// =====================
+model KunjunganGabungan {
+  id_gabungan       Int             @id @default(autoincrement())
+  uraian_kegiatan   UraianKunjungan
+  diterima_oleh     String
+  tanggal_kunjungan DateTime
+  asal_sekolah      String
+  tujuan_sekolah    TujuanSekolah
+  catatan_lanjutan  String?
+  status            Status      
+  created_at        DateTime        @default(now())
+  update_at         DateTime        @updatedAt
+
+  // Relasi ke siswa
+  siswaId Int
+  siswa   Siswa         @relation(fields: [siswaId], references: [id_siswa], onDelete: Cascade)
+}
+
+// =====================
+// TABLE DEFAULT DARI BETTER-AUTH
+// =====================
+model User {
+  id            String    @id
+  name          String
+  email         String
+  emailVerified Boolean
+  image         String?
+  createdAt     DateTime
+  updatedAt     DateTime
+  sessions      Session[]
+  accounts      Account[]
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime
+  updatedAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime
+  updatedAt             DateTime
+
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime?
+  updatedAt  DateTime?
+
+  @@map("verification")
+}
