@@ -55,8 +55,6 @@ model Siswa {
   update_at        DateTime            @updatedAt
 
   // Relasi
-  kunjunganSmk       KunjunganSmk[]
-  kunjunganGabungan  KunjunganGabungan[]
 }
 
 // =====================
@@ -74,8 +72,6 @@ model KunjunganSmk {
   update_at         DateTime        @updatedAt
 
   // Relasi ke siswa
-  siswaId Int
-  siswa   Siswa          @relation(fields: [siswaId], references: [id_siswa], onDelete: Cascade)
 }
 
 // =====================
@@ -92,10 +88,6 @@ model KunjunganGabungan {
   status            Status      
   created_at        DateTime        @default(now())
   update_at         DateTime        @updatedAt
-
-  // Relasi ke siswa
-  siswaId Int
-  siswa   Siswa         @relation(fields: [siswaId], references: [id_siswa], onDelete: Cascade)
 }
 
 // =====================

@@ -19,8 +19,6 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 
-
-
 const Dashboard = () => {
   const [activeTab, setActiveTab] = useState('siswa');
   const [dateFrom, setDateFrom] = useState('');
@@ -28,83 +26,76 @@ const Dashboard = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [editingId, setEditingId] = useState(null);
   const [editData, setEditData] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const router = useRouter();
 
+  // State for database data
+  const [siswaData, setSiswaData] = useState([]);
+  const [kunjunganSmkData, setKunjunganSmkData] = useState([]);
+  const [kunjunganGabunganData, setKunjunganGabunganData] = useState([]);
 
-  // Sample data - in real app this would come from API
-  const [siswaData, setSiswaData] = useState([
-    {
-      id_siswa: 1,
-      uraian_kegiatan: 'PENDAFTARAN',
-      nama_siswa: 'Ahmad Rizki',
-      asal_sekolah: 'SMP Negeri 1 Jakarta',
-      no_whatsapp: '081234567890',
-      status: 'PENDING',
-      created_at: '2024-01-15T10:30:00.000Z'
-    },
-    {
-      id_siswa: 2,
-      uraian_kegiatan: 'KUNJUNGAN',
-      nama_siswa: 'Siti Nurhaliza',
-      asal_sekolah: 'SMP Negeri 5 Bogor',
-      no_whatsapp: '081234567891',
-      status: 'LANJUT',
-      created_at: '2024-01-16T14:20:00.000Z'
-    },
-    {
-      id_siswa: 3,
-      uraian_kegiatan: 'MUTASI',
-      nama_siswa: 'Budi Santoso',
-      asal_sekolah: 'SMP Swasta Harapan',
-      no_whatsapp: '081234567892',
-      status: 'SELESAI',
-      created_at: '2024-01-17T09:15:00.000Z'
-    }
-  ]);
+  // Fetch data from API
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      const [siswaResponse, kunjunganSmkResponse, kunjunganGabunganResponse] = await Promise.all([
+        fetch('/api/siswa'),
+        fetch('/api/kunjungan-smk'),
+        fetch('/api/kunjungan-gabungan')
+      ]);
 
-  const [kunjunganSmkData, setKunjunganSmkData] = useState([
-    {
-      id_kunjungan: 1,
-      platform: 'Online',
-      uraian_kegiatan: 'SOSIALISASI',
-      diterima_oleh: 'Bu Sari',
-      tanggal_kunjungan: '2024-01-20T10:00:00.000Z',
-      status: 'PENDING',
-      created_at: '2024-01-15T10:30:00.000Z'
-    },
-    {
-      id_kunjungan: 2,
-      platform: 'Offline',
-      uraian_kegiatan: 'KERJASAMA',
-      diterima_oleh: 'Pak Ahmad',
-      tanggal_kunjungan: '2024-01-22T13:30:00.000Z',
-      status: 'LANJUT',
-      created_at: '2024-01-16T14:20:00.000Z'
-    }
-  ]);
+      // Enhanced error logging to identify which endpoint is failing
+      if (!siswaResponse.ok) {
+        console.error('Siswa API failed:', siswaResponse.status, siswaResponse.statusText);
+        const errorText = await siswaResponse.text();
+        console.error('Siswa API error details:', errorText);
+        throw new Error(`Siswa API failed: ${siswaResponse.status} ${siswaResponse.statusText}`);
+      }
+      
+      if (!kunjunganSmkResponse.ok) {
+        console.error('Kunjungan SMK API failed:', kunjunganSmkResponse.status, kunjunganSmkResponse.statusText);
+        const errorText = await kunjunganSmkResponse.text();
+        console.error('Kunjungan SMK API error details:', errorText);
+        throw new Error(`Kunjungan SMK API failed: ${kunjunganSmkResponse.status} ${kunjunganSmkResponse.statusText}`);
+      }
+      
+      if (!kunjunganGabunganResponse.ok) {
+        console.error('Kunjungan Gabungan API failed:', kunjunganGabunganResponse.status, kunjunganGabunganResponse.statusText);
+        const errorText = await kunjunganGabunganResponse.text();
+        console.error('Kunjungan Gabungan API error details:', errorText);
+        throw new Error(`Kunjungan Gabungan API failed: ${kunjunganGabunganResponse.status} ${kunjunganGabunganResponse.statusText}`);
+      }
 
-  const [kunjunganGabunganData, setKunjunganGabunganData] = useState([
-    {
-      id_gabungan: 1,
-      uraian_kegiatan: 'WORKSHOP',
-      diterima_oleh: 'Bu Maya',
-      tanggal_kunjungan: '2024-01-25T08:00:00.000Z',
-      asal_sekolah: 'SMP Negeri 3 Depok',
-      tujuan_sekolah: 'SMK',
-      status: 'PENDING',
-      created_at: '2024-01-15T10:30:00.000Z'
-    },
-    {
-      id_gabungan: 2,
-      uraian_kegiatan: 'EVENT',
-      diterima_oleh: 'Pak Budi',
-      tanggal_kunjungan: '2024-01-28T14:00:00.000Z',
-      asal_sekolah: 'SMP Negeri 7 Jakarta',
-      tujuan_sekolah: 'SMA',
-      status: 'SELESAI',
-      created_at: '2024-01-17T09:15:00.000Z'
+      const [siswaResult, kunjunganSmkResult, kunjunganGabunganResult] = await Promise.all([
+        siswaResponse.json(),
+        kunjunganSmkResponse.json(),
+        kunjunganGabunganResponse.json()
+      ]);
+
+      console.log('API Results:', {
+        siswa: siswaResult,
+        kunjunganSmk: kunjunganSmkResult,
+        kunjunganGabungan: kunjunganGabunganResult
+      });
+
+      // Extract data from API response structure
+      setSiswaData(siswaResult.data || siswaResult || []);
+      setKunjunganSmkData(kunjunganSmkResult.data || kunjunganSmkResult || []);
+      setKunjunganGabunganData(kunjunganGabunganResult.data || kunjunganGabunganResult || []);
+      } catch (err) {
+      setError(err.message);
+      console.error('Error fetching data:', err);
+    } finally {
+      setLoading(false);
     }
-  ]);
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   // Stats calculation
   const stats = {
@@ -216,26 +207,47 @@ const Dashboard = () => {
     setEditData({});
   };
 
-  const saveEdit = () => {
-    switch(activeTab) {
-      case 'siswa':
-        setSiswaData(prev => prev.map(item => 
-          item.id_siswa === editingId ? {...editData} : item
-        ));
-        break;
-      case 'kunjungan-smk':
-        setKunjunganSmkData(prev => prev.map(item => 
-          item.id_kunjungan === editingId ? {...editData} : item
-        ));
-        break;
-      case 'kunjungan-gabungan':
-        setKunjunganGabunganData(prev => prev.map(item => 
-          item.id_gabungan === editingId ? {...editData} : item
-        ));
-        break;
+  const saveEdit = async () => {
+    try {
+      let endpoint = '';
+      let id = '';
+      
+      switch(activeTab) {
+        case 'siswa':
+          endpoint = '/api/siswa';
+          id = editingId;
+          break;
+        case 'kunjungan-smk':
+          endpoint = '/api/kunjungan-smk';
+          id = editingId;
+          break;
+        case 'kunjungan-gabungan':
+          endpoint = '/api/kunjungan-gabungan';
+          id = editingId;
+          break;
+      }
+
+      const response = await fetch(`${endpoint}/${id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(editData),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to update data');
+      }
+
+      // Refresh data after successful update
+      await fetchData();
+      
+      setEditingId(null);
+      setEditData({});
+    } catch (err) {
+      console.error('Error updating data:', err);
+      alert('Gagal memperbarui data. Silakan coba lagi.');
     }
-    setEditingId(null);
-    setEditData({});
   };
 
   const handleInputChange = (field, value) => {
@@ -274,6 +286,37 @@ const Dashboard = () => {
     );
   };
 
+  // Loading component
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500 mx-auto"></div>
+          <p className="mt-4 text-gray-300">Memuat data...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error component
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-red-400 text-6xl mb-4">⚠️</div>
+          <h2 className="text-2xl font-bold text-red-400 mb-2">Error Loading Data</h2>
+          <p className="text-gray-300 mb-4">{error}</p>
+          <button 
+            onClick={fetchData}
+            className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition-colors"
+          >
+            Coba Lagi
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   // Table components
   const SiswaTable = () => {
     const data = getFilteredSiswa();
@@ -284,12 +327,13 @@ const Dashboard = () => {
           <thead>
             <tr className="border-b border-gray-700">
               <th className="text-left p-4 text-gray-300">ID</th>
-              <th className="text-left p-4 text-gray-300">Uraian</th>
+              <th className="text-left p-4 text-gray-300">Uraian Kegiatan</th>
               <th className="text-left p-4 text-gray-300">Nama Siswa</th>
               <th className="text-left p-4 text-gray-300">Asal Sekolah</th>
               <th className="text-left p-4 text-gray-300">WhatsApp</th>
+              <th className="text-left p-4 text-gray-300">Catatan</th>
               <th className="text-left p-4 text-gray-300">Status</th>
-              <th className="text-left p-4 text-gray-300">Tanggal</th>
+              <th className="text-left p-4 text-gray-300">Tanggal Dibuat</th>
               <th className="text-left p-4 text-gray-300">Aksi</th>
             </tr>
           </thead>
@@ -343,6 +387,18 @@ const Dashboard = () => {
                     />
                   ) : (
                     <span className="text-gray-100">{item.no_whatsapp}</span>
+                  )}
+                </td>
+                <td className="p-4">
+                  {editingId === item.id_siswa ? (
+                    <textarea 
+                      value={editData.catatan_lanjutan || ''} 
+                      onChange={(e) => handleInputChange('catatan_lanjutan', e.target.value)}
+                      className="bg-gray-700 text-white px-2 py-1 rounded w-full resize-none"
+                      rows="2"
+                    />
+                  ) : (
+                    <span className="text-gray-100">{item.catatan_lanjutan || '-'}</span>
                   )}
                 </td>
                 <td className="p-4">
@@ -404,10 +460,12 @@ const Dashboard = () => {
             <tr className="border-b border-gray-700">
               <th className="text-left p-4 text-gray-300">ID</th>
               <th className="text-left p-4 text-gray-300">Platform</th>
-              <th className="text-left p-4 text-gray-300">Uraian</th>
+              <th className="text-left p-4 text-gray-300">Uraian Kegiatan</th>
               <th className="text-left p-4 text-gray-300">Diterima Oleh</th>
               <th className="text-left p-4 text-gray-300">Tanggal Kunjungan</th>
+              <th className="text-left p-4 text-gray-300">Catatan</th>
               <th className="text-left p-4 text-gray-300">Status</th>
+              <th className="text-left p-4 text-gray-300">Tanggal Dibuat</th>
               <th className="text-left p-4 text-gray-300">Aksi</th>
             </tr>
           </thead>
@@ -457,6 +515,18 @@ const Dashboard = () => {
                 <td className="p-4 text-gray-100">{formatDate(item.tanggal_kunjungan)}</td>
                 <td className="p-4">
                   {editingId === item.id_kunjungan ? (
+                    <textarea 
+                      value={editData.catatan_lanjutan || ''} 
+                      onChange={(e) => handleInputChange('catatan_lanjutan', e.target.value)}
+                      className="bg-gray-700 text-white px-2 py-1 rounded w-full resize-none"
+                      rows="2"
+                    />
+                  ) : (
+                    <span className="text-gray-100">{item.catatan_lanjutan || '-'}</span>
+                  )}
+                </td>
+                <td className="p-4">
+                  {editingId === item.id_kunjungan ? (
                     <select 
                       value={editData.status} 
                       onChange={(e) => handleInputChange('status', e.target.value)}
@@ -470,6 +540,7 @@ const Dashboard = () => {
                     <StatusBadge status={item.status} />
                   )}
                 </td>
+                <td className="p-4 text-gray-100">{formatDate(item.created_at)}</td>
                 <td className="p-4">
                   {editingId === item.id_kunjungan ? (
                     <div className="flex space-x-2">
@@ -512,12 +583,14 @@ const Dashboard = () => {
           <thead>
             <tr className="border-b border-gray-700">
               <th className="text-left p-4 text-gray-300">ID</th>
-              <th className="text-left p-4 text-gray-300">Uraian</th>
+              <th className="text-left p-4 text-gray-300">Uraian Kegiatan</th>
               <th className="text-left p-4 text-gray-300">Diterima Oleh</th>
               <th className="text-left p-4 text-gray-300">Tanggal Kunjungan</th>
               <th className="text-left p-4 text-gray-300">Asal Sekolah</th>
-              <th className="text-left p-4 text-gray-300">Tujuan</th>
+              <th className="text-left p-4 text-gray-300">Tujuan Sekolah</th>
+              <th className="text-left p-4 text-gray-300">Catatan</th>
               <th className="text-left p-4 text-gray-300">Status</th>
+              <th className="text-left p-4 text-gray-300">Tanggal Dibuat</th>
               <th className="text-left p-4 text-gray-300">Aksi</th>
             </tr>
           </thead>
@@ -582,6 +655,18 @@ const Dashboard = () => {
                 </td>
                 <td className="p-4">
                   {editingId === item.id_gabungan ? (
+                    <textarea 
+                      value={editData.catatan_lanjutan || ''} 
+                      onChange={(e) => handleInputChange('catatan_lanjutan', e.target.value)}
+                      className="bg-gray-700 text-white px-2 py-1 rounded w-full resize-none"
+                      rows="2"
+                    />
+                  ) : (
+                    <span className="text-gray-100">{item.catatan_lanjutan || '-'}</span>
+                  )}
+                </td>
+                <td className="p-4">
+                  {editingId === item.id_gabungan ? (
                     <select 
                       value={editData.status} 
                       onChange={(e) => handleInputChange('status', e.target.value)}
@@ -595,6 +680,7 @@ const Dashboard = () => {
                     <StatusBadge status={item.status} />
                   )}
                 </td>
+                <td className="p-4 text-gray-100">{formatDate(item.created_at)}</td>
                 <td className="p-4">
                   {editingId === item.id_gabungan ? (
                     <div className="flex space-x-2">
@@ -763,7 +849,7 @@ const Dashboard = () => {
                   : 'border-transparent text-gray-400 hover:text-gray-300'
               }`}
             >
-              Data Siswa
+              Data Siswa SMK
             </button>
             <button
               onClick={() => setActiveTab('kunjungan-smk')}
