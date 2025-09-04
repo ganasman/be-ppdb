@@ -74,21 +74,6 @@ model KunjunganSmk {
   // Relasi ke siswa
 }
 
-// =====================
-// KUNJUNGAN GABUNGAN
-// =====================
-model KunjunganGabungan {
-  id_gabungan       Int             @id @default(autoincrement())
-  uraian_kegiatan   UraianKunjungan
-  diterima_oleh     String
-  tanggal_kunjungan DateTime
-  asal_sekolah      String
-  tujuan_sekolah    TujuanSekolah
-  catatan_lanjutan  String?
-  status            Status      
-  created_at        DateTime        @default(now())
-  update_at         DateTime        @updatedAt
-}
 
 // =====================
 // TABLE DEFAULT DARI BETTER-AUTH

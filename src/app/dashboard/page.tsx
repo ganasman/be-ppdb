@@ -33,7 +33,6 @@ const Dashboard = () => {
   // State for database data
   const [siswaData, setSiswaData] = useState([]);
   const [kunjunganSmkData, setKunjunganSmkData] = useState([]);
-  const [kunjunganGabunganData, setKunjunganGabunganData] = useState([]);
 
   // Fetch data from API
   const fetchData = async () => {
@@ -41,10 +40,9 @@ const Dashboard = () => {
       setLoading(true);
       setError(null);
       
-      const [siswaResponse, kunjunganSmkResponse, kunjunganGabunganResponse] = await Promise.all([
+      const [siswaResponse, kunjunganSmkResponse] = await Promise.all([
         fetch('/api/siswa'),
         fetch('/api/kunjungan-smk'),
-        fetch('/api/kunjungan-gabungan')
       ]);
 
       // Enhanced error logging to identify which endpoint is failing
@@ -62,29 +60,20 @@ const Dashboard = () => {
         throw new Error(`Kunjungan SMK API failed: ${kunjunganSmkResponse.status} ${kunjunganSmkResponse.statusText}`);
       }
       
-      if (!kunjunganGabunganResponse.ok) {
-        console.error('Kunjungan Gabungan API failed:', kunjunganGabunganResponse.status, kunjunganGabunganResponse.statusText);
-        const errorText = await kunjunganGabunganResponse.text();
-        console.error('Kunjungan Gabungan API error details:', errorText);
-        throw new Error(`Kunjungan Gabungan API failed: ${kunjunganGabunganResponse.status} ${kunjunganGabunganResponse.statusText}`);
-      }
 
-      const [siswaResult, kunjunganSmkResult, kunjunganGabunganResult] = await Promise.all([
+      const [siswaResult, kunjunganSmkResult] = await Promise.all([
         siswaResponse.json(),
-        kunjunganSmkResponse.json(),
-        kunjunganGabunganResponse.json()
+        kunjunganSmkResponse.json()
       ]);
 
       console.log('API Results:', {
         siswa: siswaResult,
         kunjunganSmk: kunjunganSmkResult,
-        kunjunganGabungan: kunjunganGabunganResult
       });
 
       // Extract data from API response structure
       setSiswaData(siswaResult.data || siswaResult || []);
       setKunjunganSmkData(kunjunganSmkResult.data || kunjunganSmkResult || []);
-      setKunjunganGabunganData(kunjunganGabunganResult.data || kunjunganGabunganResult || []);
       } catch (err) {
       setError(err.message);
       console.error('Error fetching data:', err);
@@ -100,9 +89,9 @@ const Dashboard = () => {
   // Stats calculation
   const stats = {
     totalSiswa: siswaData.length,
-    pendingCount: [...siswaData, ...kunjunganSmkData, ...kunjunganGabunganData].filter(item => item.status === 'PENDING').length,
-    selesaiCount: [...siswaData, ...kunjunganSmkData, ...kunjunganGabunganData].filter(item => item.status === 'SELESAI').length,
-    totalKunjungan: kunjunganSmkData.length + kunjunganGabunganData.length
+    pendingCount: [...siswaData, ...kunjunganSmkData].filter(item => item.status === 'PENDING').length,
+    selesaiCount: [...siswaData, ...kunjunganSmkData].filter(item => item.status === 'SELESAI').length,
+    totalKunjungan: kunjunganSmkData.length
   };
 
   // Filter data by date range
@@ -142,11 +131,6 @@ const Dashboard = () => {
     return filtered;
   };
 
-  const getFilteredKunjunganGabungan = () => {
-    let filtered = filterByDate(kunjunganGabunganData);
-    filtered = filterBySearch(filtered, ['uraian_kegiatan', 'diterima_oleh', 'asal_sekolah', 'tujuan_sekolah', 'status']);
-    return filtered;
-  };
 
   // Export to Excel functionality
   const exportToExcel = () => {
@@ -161,10 +145,6 @@ const Dashboard = () => {
       case 'kunjungan-smk':
         dataToExport = getFilteredKunjunganSmk();
         filename = 'Data_Kunjungan_SMK';
-        break;
-      case 'kunjungan-gabungan':
-        dataToExport = getFilteredKunjunganGabungan();
-        filename = 'Data_Kunjungan_Gabungan';
         break;
     }
 
@@ -198,7 +178,7 @@ const Dashboard = () => {
 
   // Edit functions
   const startEdit = (item) => {
-    setEditingId(item.id_siswa || item.id_kunjungan || item.id_gabungan);
+    setEditingId(item.id_siswa || item.id_kunjungan);
     setEditData({...item});
   };
 
@@ -219,10 +199,6 @@ const Dashboard = () => {
           break;
         case 'kunjungan-smk':
           endpoint = '/api/kunjungan-smk';
-          id = editingId;
-          break;
-        case 'kunjungan-gabungan':
-          endpoint = '/api/kunjungan-gabungan';
           id = editingId;
           break;
       }
@@ -574,146 +550,6 @@ const Dashboard = () => {
     );
   };
 
-  const KunjunganGabunganTable = () => {
-    const data = getFilteredKunjunganGabungan();
-    
-    return (
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead>
-            <tr className="border-b border-gray-700">
-              <th className="text-left p-4 text-gray-300">ID</th>
-              <th className="text-left p-4 text-gray-300">Uraian Kegiatan</th>
-              <th className="text-left p-4 text-gray-300">Diterima Oleh</th>
-              <th className="text-left p-4 text-gray-300">Tanggal Kunjungan</th>
-              <th className="text-left p-4 text-gray-300">Asal Sekolah</th>
-              <th className="text-left p-4 text-gray-300">Tujuan Sekolah</th>
-              <th className="text-left p-4 text-gray-300">Catatan</th>
-              <th className="text-left p-4 text-gray-300">Status</th>
-              <th className="text-left p-4 text-gray-300">Tanggal Dibuat</th>
-              <th className="text-left p-4 text-gray-300">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.map((item) => (
-              <tr key={item.id_gabungan} className="border-b border-gray-700 hover:bg-gray-800">
-                <td className="p-4 text-gray-100">{item.id_gabungan}</td>
-                <td className="p-4">
-                  {editingId === item.id_gabungan ? (
-                    <select 
-                      value={editData.uraian_kegiatan} 
-                      onChange={(e) => handleInputChange('uraian_kegiatan', e.target.value)}
-                      className="bg-gray-700 text-white px-2 py-1 rounded"
-                    >
-                      <option value="KERJASAMA">KERJASAMA</option>
-                      <option value="KUNJUNGAN">KUNJUNGAN</option>
-                      <option value="SOSIALISASI">SOSIALISASI</option>
-                      <option value="EVENT">EVENT</option>
-                      <option value="WORKSHOP">WORKSHOP</option>
-                    </select>
-                  ) : (
-                    <span className="text-gray-100">{item.uraian_kegiatan}</span>
-                  )}
-                </td>
-                <td className="p-4">
-                  {editingId === item.id_gabungan ? (
-                    <input 
-                      value={editData.diterima_oleh} 
-                      onChange={(e) => handleInputChange('diterima_oleh', e.target.value)}
-                      className="bg-gray-700 text-white px-2 py-1 rounded w-full"
-                    />
-                  ) : (
-                    <span className="text-gray-100">{item.diterima_oleh}</span>
-                  )}
-                </td>
-                <td className="p-4 text-gray-100">{formatDate(item.tanggal_kunjungan)}</td>
-                <td className="p-4">
-                  {editingId === item.id_gabungan ? (
-                    <input 
-                      value={editData.asal_sekolah} 
-                      onChange={(e) => handleInputChange('asal_sekolah', e.target.value)}
-                      className="bg-gray-700 text-white px-2 py-1 rounded w-full"
-                    />
-                  ) : (
-                    <span className="text-gray-100">{item.asal_sekolah}</span>
-                  )}
-                </td>
-                <td className="p-4">
-                  {editingId === item.id_gabungan ? (
-                    <select 
-                      value={editData.tujuan_sekolah} 
-                      onChange={(e) => handleInputChange('tujuan_sekolah', e.target.value)}
-                      className="bg-gray-700 text-white px-2 py-1 rounded"
-                    >
-                      <option value="SMP">SMP</option>
-                      <option value="SMA">SMA</option>
-                      <option value="SMK">SMK</option>
-                    </select>
-                  ) : (
-                    <span className="text-gray-100">{item.tujuan_sekolah}</span>
-                  )}
-                </td>
-                <td className="p-4">
-                  {editingId === item.id_gabungan ? (
-                    <textarea 
-                      value={editData.catatan_lanjutan || ''} 
-                      onChange={(e) => handleInputChange('catatan_lanjutan', e.target.value)}
-                      className="bg-gray-700 text-white px-2 py-1 rounded w-full resize-none"
-                      rows="2"
-                    />
-                  ) : (
-                    <span className="text-gray-100">{item.catatan_lanjutan || '-'}</span>
-                  )}
-                </td>
-                <td className="p-4">
-                  {editingId === item.id_gabungan ? (
-                    <select 
-                      value={editData.status} 
-                      onChange={(e) => handleInputChange('status', e.target.value)}
-                      className="bg-gray-700 text-white px-2 py-1 rounded"
-                    >
-                      <option value="PENDING">PENDING</option>
-                      <option value="LANJUT">LANJUT</option>
-                      <option value="SELESAI">SELESAI</option>
-                    </select>
-                  ) : (
-                    <StatusBadge status={item.status} />
-                  )}
-                </td>
-                <td className="p-4 text-gray-100">{formatDate(item.created_at)}</td>
-                <td className="p-4">
-                  {editingId === item.id_gabungan ? (
-                    <div className="flex space-x-2">
-                      <button 
-                        onClick={saveEdit}
-                        className="text-green-400 hover:text-green-300"
-                      >
-                        <Save size={16} />
-                      </button>
-                      <button 
-                        onClick={cancelEdit}
-                        className="text-red-400 hover:text-red-300"
-                      >
-                        <X size={16} />
-                      </button>
-                    </div>
-                  ) : (
-                    <button 
-                      onClick={() => startEdit(item)}
-                      className="text-blue-400 hover:text-blue-300"
-                    >
-                      <Edit size={16} />
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
-  };
-
   return (
     <div className="min-h-screen bg-gray-900 text-white">
       {/* Header */}
@@ -861,16 +697,6 @@ const Dashboard = () => {
             >
               Kunjungan SMK
             </button>
-            <button
-              onClick={() => setActiveTab('kunjungan-gabungan')}
-              className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
-                activeTab === 'kunjungan-gabungan'
-                  ? 'border-blue-500 text-blue-400'
-                  : 'border-transparent text-gray-400 hover:text-gray-300'
-              }`}
-            >
-              Kunjungan Gabungan
-            </button>
           </nav>
         </div>
       </div>
@@ -883,13 +709,11 @@ const Dashboard = () => {
               <h2 className="text-xl font-semibold text-white">
                 {activeTab === 'siswa' && 'Data Siswa'}
                 {activeTab === 'kunjungan-smk' && 'Data Kunjungan SMK'}
-                {activeTab === 'kunjungan-gabungan' && 'Data Kunjungan Gabungan'}
               </h2>
               <div className="text-sm text-gray-400">
                 Total: {
                   activeTab === 'siswa' ? getFilteredSiswa().length :
-                  activeTab === 'kunjungan-smk' ? getFilteredKunjunganSmk().length :
-                  getFilteredKunjunganGabungan().length
+                  getFilteredKunjunganSmk().length 
                 } data
               </div>
             </div>
@@ -897,7 +721,6 @@ const Dashboard = () => {
           
           {activeTab === 'siswa' && <SiswaTable />}
           {activeTab === 'kunjungan-smk' && <KunjunganSmkTable />}
-          {activeTab === 'kunjungan-gabungan' && <KunjunganGabunganTable />}
         </div>
       </div>
     </div>

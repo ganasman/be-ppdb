@@ -4,10 +4,9 @@
 import React, { useState } from 'react';
 import FormSiswa from './components/FormSiswa';
 import FormKunjunganSmk from './components/FormKunjunganSmk';
-import FormKunjunganGabungan from './components/FormKunjunganGabungan';
 
 export default function TambahDataPage() {
-  const [activeForm, setActiveForm] = useState<'siswa' | 'smk' | 'gabungan'>('siswa');
+  const [activeForm, setActiveForm] = useState<'siswa' | 'smk' >('siswa');
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-slate-900 py-12 px-4">
@@ -67,20 +66,7 @@ export default function TambahDataPage() {
                 </svg>
                 <span>Kunjungan SMK</span>
               </button>
-              <button
-                onClick={() => setActiveForm('gabungan')}
-                className={`px-6 py-3 rounded-xl transition-all duration-300 font-medium flex items-center space-x-2 ${
-                  activeForm === 'gabungan'
-                    ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg transform scale-105'
-                    : 'text-gray-300 hover:text-white hover:bg-gray-700/50'
-                }`}
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-                <span>Kunjungan Gabungan</span>
-              </button>
-            </div>
+           </div>
           </div>
         </div>
 
@@ -94,11 +80,6 @@ export default function TambahDataPage() {
           {activeForm === 'smk' && (
             <div className="animate-fadeIn">
               <FormKunjunganSmk />
-            </div>
-          )}
-          {activeForm === 'gabungan' && (
-            <div className="animate-fadeIn">
-              <FormKunjunganGabungan />
             </div>
           )}
         </div>
