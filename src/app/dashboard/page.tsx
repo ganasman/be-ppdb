@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from "next/navigation";
-import { CalendarDays, Users, School, BarChart3, Download, Edit, Save, X, Filter, Search, Trash2 } from 'lucide-react';
+import { CalendarDays, Users, School, BarChart3, Download, Edit, Save, X, Filter, Search, Trash2, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 
 // Status Badge Component - Moved outside to prevent re-creation
@@ -669,19 +669,40 @@ const Dashboard = () => {
     setDeleteConfirm(null);
   }, []);
 
-  // Export to Excel functionality
+  // Export to Excel functionality with proper column structure
   const exportToExcel = useCallback(() => {
     let dataToExport = [];
     let filename = '';
+    let headers = [];
     
     switch(activeTab) {
       case 'siswa':
         dataToExport = filteredSiswa;
         filename = 'Data_Siswa';
+        headers = [
+          'ID',
+          'Uraian Kegiatan',
+          'Nama Siswa',
+          'Asal Sekolah',
+          'WhatsApp',
+          'Catatan',
+          'Status',
+          'Tanggal Dibuat'
+        ];
         break;
       case 'kunjungan-smk':
         dataToExport = filteredKunjunganSmk;
         filename = 'Data_Kunjungan_SMK';
+        headers = [
+          'ID',
+          'Platform',
+          'Uraian Kegiatan',
+          'Diterima Oleh',
+          'Tanggal Kunjungan',
+          'Catatan',
+          'Status',
+          'Tanggal Dibuat'
+        ];
         break;
     }
 
@@ -690,18 +711,54 @@ const Dashboard = () => {
       return;
     }
 
-    const headers = Object.keys(dataToExport[0]);
-    const csvContent = [
-      headers.join(','),
-      ...dataToExport.map(row => 
-        headers.map(header => {
-          const value = row[header];
-          return typeof value === 'string' && value.includes(',') ? `"${value}"` : value;
-        }).join(',')
-      )
-    ].join('\n');
+    // Create CSV content with proper structure
+    const csvRows = [];
+    
+    // Add headers
+    csvRows.push(headers.join(','));
+    
+    // Add data rows
+    dataToExport.forEach(item => {
+      const row = [];
+      
+      if (activeTab === 'siswa') {
+        row.push(item.id_siswa || '');
+        row.push(item.uraian_kegiatan || '');
+        row.push(item.nama_siswa || '');
+        row.push(item.asal_sekolah || '');
+        row.push(item.no_whatsapp || '');
+        row.push(item.catatan_lanjutan || '');
+        row.push(item.status || '');
+        row.push(formatDate(item.created_at) || '');
+      } else if (activeTab === 'kunjungan-smk') {
+        row.push(item.id_kunjungan || '');
+        row.push(item.platform || '');
+        row.push(item.uraian_kegiatan || '');
+        row.push(item.diterima_oleh || '');
+        row.push(formatDate(item.tanggal_kunjungan) || '');
+        row.push(item.catatan_lanjutan || '');
+        row.push(item.status || '');
+        row.push(formatDate(item.created_at) || '');
+      }
+      
+      // Escape commas and quotes in data
+      const escapedRow = row.map(field => {
+        const str = String(field);
+        if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+          return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+      });
+      
+      csvRows.push(escapedRow.join(','));
+    });
 
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const csvContent = csvRows.join('\n');
+    
+    // Add BOM for proper UTF-8 encoding in Excel
+    const BOM = '\uFEFF';
+    const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
+    
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
     link.setAttribute('href', url);
@@ -710,7 +767,8 @@ const Dashboard = () => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-  }, [activeTab, filteredSiswa, filteredKunjunganSmk]);
+    URL.revokeObjectURL(url);
+  }, [activeTab, filteredSiswa, filteredKunjunganSmk, formatDate]);
 
   // Reset filter function
   const resetFilters = useCallback(() => {
@@ -766,6 +824,16 @@ const Dashboard = () => {
             <p className="text-gray-400 mt-2">Sistem Manajemen Data Siswa dan Kunjungan</p>
           </div>
           <div className="flex items-center space-x-4">
+            <a
+              href="https://docs.google.com/spreadsheets/d/1GJnHLYgdjyc4Vj7bgUqQ7DOwDrj3bFcxuWn72bt9s6E/edit?pli=1&gid=271178149#gid=271178149"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
+            >
+              <ExternalLink size={20} />
+              <span>Sheet Kunjungan Gabungan</span>
+            </a>
+            
             <button
               onClick={exportToExcel}
               className="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
