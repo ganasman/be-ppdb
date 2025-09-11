@@ -11,10 +11,8 @@ const FormKunjunganSmk: React.FC = () => {
     diterima_oleh: '',
     tanggal_kunjungan: '',
     catatan_lanjutan: '',
-    status: 'PENDING',
-    siswaId: 0
+    status: 'PENDING'
   });
-
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
@@ -33,19 +31,35 @@ const FormKunjunganSmk: React.FC = () => {
     setMessage('');
 
     try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      const response = await fetch('/api/kunjungan-smk', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Failed to create kunjungan SMK');
+      }
+
       setMessage('Data kunjungan SMK berhasil ditambahkan!');
+      
+      // Reset form
       setFormData({
         platform: '',
         uraian_kegiatan: 'KUNJUNGAN',
         diterima_oleh: '',
         tanggal_kunjungan: '',
         catatan_lanjutan: '',
-        status: 'PENDING',
-        siswaId: 0
+        status: 'PENDING'
       });
+
     } catch (error) {
-      setMessage('Error: Koneksi bermasalah');
+      console.error('Error submitting form:', error);
+      setMessage(`Error: ${error instanceof Error ? error.message : 'Koneksi bermasalah'}`);
     } finally {
       setLoading(false);
     }

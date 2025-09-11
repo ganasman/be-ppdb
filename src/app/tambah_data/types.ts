@@ -21,16 +21,4 @@ export interface FormKunjunganSmkData {
   tanggal_kunjungan: string;
   catatan_lanjutan?: string;
   status: 'PENDING' | 'LANJUT' | 'SELESAI';
-  siswaId: number;
-}
-
-export interface FormKunjunganGabunganData {
-  uraian_kegiatan: 'KERJASAMA' | 'KUNJUNGAN' | 'SOSIALISASI' | 'EVENT' | 'WORKSHOP';
-  diterima_oleh: string;
-  tanggal_kunjungan: string;
-  asal_sekolah: string;
-  tujuan_sekolah: 'SMP' | 'SMA' | 'SMK';
-  catatan_lanjutan?: string;
-  status: 'PENDING' | 'LANJUT' | 'SELESAI';
-  siswaId: number;
 }

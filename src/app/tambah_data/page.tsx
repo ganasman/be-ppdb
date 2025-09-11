@@ -87,7 +87,7 @@ export default function TambahDataPage() {
         {/* Footer */}
         <div className="text-center mt-16 pb-8">
           <p className="text-gray-500 text-sm">
-            © 2025 Form Management System. Dibuat oleh M. Esa Pungky Kristanto  untuk kemudahan pengelolaan data.
+            © 2025 Form Management System. Dibuat oleh M. Esa Pungky Kristanto untuk kemudahan pengelolaan data.
           </p>
         </div>
       </div>

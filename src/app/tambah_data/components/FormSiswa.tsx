@@ -2,7 +2,15 @@
 "use client";
 
 import React, { useState } from 'react';
-import { FormSiswaData } from '../types';
+
+interface FormSiswaData {
+  uraian_kegiatan: 'PENDAFTARAN' | 'KUNJUNGAN' | 'MUTASI';
+  nama_siswa: string;
+  asal_sekolah: string;
+  no_whatsapp: string;
+  catatan_lanjutan: string;
+  status: 'PENDING' | 'LANJUT' | 'SELESAI';
+}
 
 const FormSiswa: React.FC = () => {
   const [formData, setFormData] = useState<FormSiswaData>({
@@ -31,9 +39,23 @@ const FormSiswa: React.FC = () => {
     setMessage('');
 
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      const response = await fetch('/api/siswa', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Failed to create siswa');
+      }
+
       setMessage('Data siswa berhasil ditambahkan!');
+      
+      // Reset form
       setFormData({
         uraian_kegiatan: 'PENDAFTARAN',
         nama_siswa: '',
@@ -42,8 +64,10 @@ const FormSiswa: React.FC = () => {
         catatan_lanjutan: '',
         status: 'PENDING'
       });
+
     } catch (error) {
-      setMessage('Error: Koneksi bermasalah');
+      console.error('Error submitting form:', error);
+      setMessage(`Error: ${error instanceof Error ? error.message : 'Koneksi bermasalah'}`);
     } finally {
       setLoading(false);
     }
