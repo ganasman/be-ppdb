@@ -18,7 +18,6 @@ export async function GET(request: NextRequest) {
       orderBy: {
         created_at: 'desc'
       }
-      // Removed the include since there's no relation in your schema
     });
 
     const total = await prisma.kunjunganSmk.count();
@@ -88,7 +87,7 @@ export async function POST(request: NextRequest) {
         tanggal_kunjungan: new Date(tanggal_kunjungan),
         catatan_lanjutan: body.catatan_lanjutan || null,
         status
-        // Removed siswaId since it doesn't exist in your schema
+
       }
     });
 
