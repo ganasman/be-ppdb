@@ -670,105 +670,107 @@ const Dashboard = () => {
   }, []);
 
   // Export to Excel functionality with proper column structure
-  const exportToExcel = useCallback(() => {
-    let dataToExport = [];
-    let filename = '';
-    let headers = [];
-    
-    switch(activeTab) {
-      case 'siswa':
-        dataToExport = filteredSiswa;
-        filename = 'Data_Siswa';
-        headers = [
-          'ID',
-          'Uraian Kegiatan',
-          'Nama Siswa',
-          'Asal Sekolah',
-          'WhatsApp',
-          'Catatan',
-          'Status',
-          'Tanggal Dibuat'
-        ];
-        break;
-      case 'kunjungan-smk':
-        dataToExport = filteredKunjunganSmk;
-        filename = 'Data_Kunjungan_SMK';
-        headers = [
-          'ID',
-          'Platform',
-          'Uraian Kegiatan',
-          'Diterima Oleh',
-          'Tanggal Kunjungan',
-          'Catatan',
-          'Status',
-          'Tanggal Dibuat'
-        ];
-        break;
-    }
+const exportToExcel = useCallback(() => {
+  let dataToExport = [];
+  let filename = '';
+  let headers = [];
+  
+  switch(activeTab) {
+    case 'siswa':
+      dataToExport = filteredSiswa;
+      filename = 'Data_Siswa';
+      headers = [
+        'ID',
+        'Uraian Kegiatan',
+        'Nama Siswa',
+        'Asal Sekolah',
+        'WhatsApp',
+        'Catatan',
+        'Status',
+        'Tanggal Dibuat'
+      ];
+      break;
+    case 'kunjungan-smk':
+      dataToExport = filteredKunjunganSmk;
+      filename = 'Data_Kunjungan_SMK';
+      headers = [
+        'ID',
+        'Platform',
+        'Uraian Kegiatan',
+        'Diterima Oleh',
+        'Tanggal Kunjungan',
+        'Catatan',
+        'Status',
+        'Tanggal Dibuat'
+      ];
+      break;
+  }
 
-    if (dataToExport.length === 0) {
-      alert('Tidak ada data untuk diekspor');
-      return;
-    }
+  if (dataToExport.length === 0) {
+    alert('Tidak ada data untuk diekspor');
+    return;
+  }
 
-    // Create CSV content with proper structure
-    const csvRows = [];
+  // GUNAKAN TITIK KOMA SEBAGAI DELIMITER (untuk Excel Indonesia)
+  const delimiter = ';';
+  const csvRows = [];
+  
+  // Add headers
+  csvRows.push(headers.join(delimiter));
+  
+  // Add data rows
+  dataToExport.forEach(item => {
+    const row = [];
     
-    // Add headers
-    csvRows.push(headers.join(','));
+    if (activeTab === 'siswa') {
+      row.push(item.id_siswa || '');
+      row.push(item.uraian_kegiatan || '');
+      row.push(item.nama_siswa || '');
+      row.push(item.asal_sekolah || '');
+      row.push(item.no_whatsapp || '');
+      row.push(item.catatan_lanjutan || '');
+      row.push(item.status || '');
+      row.push(formatDate(item.created_at) || '');
+    } else if (activeTab === 'kunjungan-smk') {
+      row.push(item.id_kunjungan || '');
+      row.push(item.platform || '');
+      row.push(item.uraian_kegiatan || '');
+      row.push(item.diterima_oleh || '');
+      row.push(formatDate(item.tanggal_kunjungan) || '');
+      row.push(item.catatan_lanjutan || '');
+      row.push(item.status || '');
+      row.push(formatDate(item.created_at) || '');
+    }
     
-    // Add data rows
-    dataToExport.forEach(item => {
-      const row = [];
-      
-      if (activeTab === 'siswa') {
-        row.push(item.id_siswa || '');
-        row.push(item.uraian_kegiatan || '');
-        row.push(item.nama_siswa || '');
-        row.push(item.asal_sekolah || '');
-        row.push(item.no_whatsapp || '');
-        row.push(item.catatan_lanjutan || '');
-        row.push(item.status || '');
-        row.push(formatDate(item.created_at) || '');
-      } else if (activeTab === 'kunjungan-smk') {
-        row.push(item.id_kunjungan || '');
-        row.push(item.platform || '');
-        row.push(item.uraian_kegiatan || '');
-        row.push(item.diterima_oleh || '');
-        row.push(formatDate(item.tanggal_kunjungan) || '');
-        row.push(item.catatan_lanjutan || '');
-        row.push(item.status || '');
-        row.push(formatDate(item.created_at) || '');
+    // Escape delimiter, quotes, and newlines
+    const escapedRow = row.map(field => {
+      const str = String(field);
+      // Ganti delimiter atau karakter khusus dengan escape
+      if (str.includes(delimiter) || str.includes('"') || str.includes('\n')) {
+        return `"${str.replace(/"/g, '""')}"`;
       }
-      
-      // Escape commas and quotes in data
-      const escapedRow = row.map(field => {
-        const str = String(field);
-        if (str.includes(',') || str.includes('"') || str.includes('\n')) {
-          return `"${str.replace(/"/g, '""')}"`;
-        }
-        return str;
-      });
-      
-      csvRows.push(escapedRow.join(','));
+      return str;
     });
+    
+    csvRows.push(escapedRow.join(delimiter));
+  });
 
-    const csvContent = csvRows.join('\n');
-    
-    // Add BOM for proper UTF-8 encoding in Excel
-    const BOM = '\uFEFF';
-    const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
-    
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute('download', `${filename}_${new Date().toISOString().split('T')[0]}.csv`);
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  }, [activeTab, filteredSiswa, filteredKunjunganSmk, formatDate]);
+  const csvContent = csvRows.join('\n');
+  
+  // Add BOM untuk UTF-8 encoding yang proper
+  const BOM = '\uFEFF';
+  const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
+  
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  link.setAttribute('href', url);
+  link.setAttribute('download', `${filename}_${new Date().toISOString().split('T')[0]}.csv`);
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}, [activeTab, filteredSiswa, filteredKunjunganSmk, formatDate]);
 
   // Reset filter function
   const resetFilters = useCallback(() => {

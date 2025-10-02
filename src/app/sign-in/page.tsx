@@ -87,7 +87,7 @@ export default function SignInPage() {
 
         <div className="text-center text-sm text-neutral-400">
           Belum punya akun?{" "}
-          <a href="/signup" className="text-blue-400 hover:underline">
+          <a href="/sign-up" className="text-blue-400 hover:underline">
             Daftar sekarang
           </a>
         </div>
