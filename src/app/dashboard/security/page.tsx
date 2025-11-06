@@ -25,7 +25,18 @@ export default function SecuritySettingsPage() {
     setError(null);
 
     try {
-      const res = await twoFactor.enable();
+      // FIX: Tambahkan password sebagai argument yang required
+      const password = prompt("Masukkan password Anda untuk mengaktifkan 2FA:");
+      
+      if (!password) {
+        setError("Password diperlukan untuk mengaktifkan 2FA");
+        setLoading(false);
+        return;
+      }
+
+      const res = await twoFactor.enable({
+        password: password,
+      });
 
       if (res.error) {
         setError(res.error.message || "Gagal mengaktifkan 2FA");
@@ -34,8 +45,16 @@ export default function SecuritySettingsPage() {
       }
 
       // Set data untuk setup
-      setQrCode(res.data?.qrCode || "");
-      setSecret(res.data?.secret || "");
+      // Response dari better-auth menggunakan totpURI, bukan qrCode dan secret
+      const totpURI = res.data?.totpURI || "";
+      
+      // Generate QR Code dari totpURI
+      setQrCode(`https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=${encodeURIComponent(totpURI)}`);
+      
+      // Extract secret dari totpURI (format: otpauth://totp/...?secret=XXX)
+      const secretMatch = totpURI.match(/secret=([^&]+)/);
+      setSecret(secretMatch ? secretMatch[1] : "");
+      
       setBackupCodes(res.data?.backupCodes || []);
       setStep("setup");
       setLoading(false);
@@ -54,7 +73,10 @@ export default function SecuritySettingsPage() {
     const code = formData.get("code") as string;
 
     try {
-      const res = await twoFactor.verify({ code });
+      // Di better-auth, setelah enable, kita perlu verify menggunakan verifyTOTP
+      const res = await twoFactor.verifyTotp({ 
+        code,
+      });
 
       if (res.error) {
         setError(res.error.message || "Kode tidak valid");
@@ -84,7 +106,17 @@ export default function SecuritySettingsPage() {
     setError(null);
 
     try {
-      const res = await twoFactor.disable();
+      const password = prompt("Masukkan password Anda untuk menonaktifkan 2FA:");
+      
+      if (!password) {
+        setError("Password diperlukan untuk menonaktifkan 2FA");
+        setLoading(false);
+        return;
+      }
+
+      const res = await twoFactor.disable({
+        password: password,
+      });
 
       if (res.error) {
         setError(res.error.message || "Gagal menonaktifkan 2FA");

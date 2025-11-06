@@ -5,15 +5,16 @@ import { PrismaClient } from '../../../../generated/prisma';
 const prisma = new PrismaClient();
 
 interface RouteParams {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 // DELETE /api/kunjungan-smk/[id] - Delete kunjungan SMK
 export async function DELETE(request: NextRequest, { params }: RouteParams) {
   try {
-    const id = parseInt(params.id);
+    const { id: idParam } = await params;
+    const id = parseInt(idParam);
     
     if (isNaN(id)) {
       return NextResponse.json(
@@ -45,7 +46,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
       message: 'Kunjungan SMK deleted successfully',
       deletedId: id
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error deleting kunjungan SMK:', error);
     
     // Handle specific Prisma errors
@@ -68,7 +69,8 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
 // GET /api/kunjungan-smk/[id] - Get kunjungan SMK by ID
 export async function GET(request: NextRequest, { params }: RouteParams) {
   try {
-    const id = parseInt(params.id);
+    const { id: idParam } = await params;
+    const id = parseInt(idParam);
     
     if (isNaN(id)) {
       return NextResponse.json(
@@ -106,7 +108,8 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 // PUT /api/kunjungan-smk/[id] - Update kunjungan SMK
 export async function PUT(request: NextRequest, { params }: RouteParams) {
   try {
-    const id = parseInt(params.id);
+    const { id: idParam } = await params;
+    const id = parseInt(idParam);
     
     if (isNaN(id)) {
       return NextResponse.json(

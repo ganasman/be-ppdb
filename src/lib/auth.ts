@@ -57,7 +57,6 @@ export const auth = betterAuth({
             html: get2FAEmailTemplate(otp),
           })
         },
-        expiresIn: 300, // OTP berlaku 5 menit (300 detik)
       },
     }),
   ],

@@ -6,9 +6,104 @@ import { useRouter } from "next/navigation";
 import { CalendarDays, Users, School, BarChart3, Download, Edit, Save, X, Filter, Search, Trash2, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 
+// Type Definitions
+type Status = 'PENDING' | 'LANJUT' | 'SELESAI';
+type UraianSiswa = 'PENDAFTARAN' | 'KUNJUNGAN' | 'MUTASI';
+type UraianKunjungan = 'KERJASAMA' | 'KUNJUNGAN' | 'SOSIALISASI' | 'EVENT' | 'WORKSHOP';
+
+interface StatusBadgeProps {
+  status: Status;
+}
+
+interface SiswaData {
+  id_siswa: number;
+  uraian_kegiatan: UraianSiswa;
+  nama_siswa: string;
+  asal_sekolah: string;
+  no_whatsapp: string;
+  catatan_lanjutan?: string;
+  status: Status;
+  created_at: string;
+}
+
+interface KunjunganSmkData {
+  id_kunjungan: number;
+  platform: string;
+  uraian_kegiatan: UraianKunjungan;
+  diterima_oleh: string;
+  tanggal_kunjungan: string;
+  catatan_lanjutan?: string;
+  status: Status;
+  created_at: string;
+}
+
+interface DeleteConfirmData {
+  id: number;
+  type: string;
+  name: string;
+}
+
+interface SiswaTableProps {
+  data: SiswaData[];
+  editingId: number | null;
+  editData: Partial<SiswaData>;
+  onStartEdit: (item: SiswaData) => void;
+  onSaveEdit: () => void;
+  onCancelEdit: () => void;
+  onInputChange: (field: string, value: string) => void;
+  onConfirmDelete: (id: number, type: string, name: string) => void;
+  formatDate: (date: string) => string;
+  getItemId: (item: SiswaData) => number;
+}
+
+interface SiswaTableRowProps {
+  item: SiswaData;
+  itemId: number;
+  isEditing: boolean;
+  editData: Partial<SiswaData>;
+  onStartEdit: (item: SiswaData) => void;
+  onSaveEdit: () => void;
+  onCancelEdit: () => void;
+  onInputChange: (field: string, value: string) => void;
+  onConfirmDelete: (id: number, type: string, name: string) => void;
+  formatDate: (date: string) => string;
+}
+
+interface KunjunganSmkTableProps {
+  data: KunjunganSmkData[];
+  editingId: number | null;
+  editData: Partial<KunjunganSmkData>;
+  onStartEdit: (item: KunjunganSmkData) => void;
+  onSaveEdit: () => void;
+  onCancelEdit: () => void;
+  onInputChange: (field: string, value: string) => void;
+  onConfirmDelete: (id: number, type: string, name: string) => void;
+  formatDate: (date: string) => string;
+  getItemId: (item: KunjunganSmkData) => number;
+}
+
+interface KunjunganSmkTableRowProps {
+  item: KunjunganSmkData;
+  itemId: number;
+  isEditing: boolean;
+  editData: Partial<KunjunganSmkData>;
+  onStartEdit: (item: KunjunganSmkData) => void;
+  onSaveEdit: () => void;
+  onCancelEdit: () => void;
+  onInputChange: (field: string, value: string) => void;
+  onConfirmDelete: (id: number, type: string, name: string) => void;
+  formatDate: (date: string) => string;
+}
+
+interface DeleteConfirmModalProps {
+  deleteConfirm: DeleteConfirmData | null;
+  onConfirm: (id: number, type: string) => void;
+  onCancel: () => void;
+}
+
 // Status Badge Component - Moved outside to prevent re-creation
-const StatusBadge = React.memo(({ status }) => {
-  const getStatusColor = (status) => {
+const StatusBadge = React.memo(({ status }: StatusBadgeProps) => {
+  const getStatusColor = (status: Status): string => {
     switch(status) {
       case 'PENDING': return 'bg-yellow-600 text-yellow-100';
       case 'LANJUT': return 'bg-blue-600 text-blue-100';
@@ -38,7 +133,7 @@ const SiswaTable = React.memo(({
   onConfirmDelete,
   formatDate,
   getItemId 
-}) => {
+}: SiswaTableProps) => {
   return (
     <div className="overflow-x-auto">
       <table className="w-full">
@@ -96,7 +191,7 @@ const SiswaTableRow = React.memo(({
   onInputChange, 
   onConfirmDelete, 
   formatDate 
-}) => {
+}: SiswaTableRowProps) => {
   const handleStartEdit = useCallback(() => onStartEdit(item), [onStartEdit, item]);
   const handleConfirmDelete = useCallback(() => onConfirmDelete(itemId, 'siswa', item.nama_siswa), [onConfirmDelete, itemId, item.nama_siswa]);
 
@@ -233,7 +328,7 @@ const KunjunganSmkTable = React.memo(({
   onConfirmDelete,
   formatDate,
   getItemId 
-}) => {
+}: KunjunganSmkTableProps) => {
   return (
     <div className="overflow-x-auto">
       <table className="w-full">
@@ -291,7 +386,7 @@ const KunjunganSmkTableRow = React.memo(({
   onInputChange, 
   onConfirmDelete, 
   formatDate 
-}) => {
+}: KunjunganSmkTableRowProps) => {
   const handleStartEdit = useCallback(() => onStartEdit(item), [onStartEdit, item]);
   const handleConfirmDelete = useCallback(() => onConfirmDelete(itemId, 'kunjungan-smk', item.platform), [onConfirmDelete, itemId, item.platform]);
 
@@ -344,7 +439,7 @@ const KunjunganSmkTableRow = React.memo(({
             value={editData.catatan_lanjutan || ''} 
             onChange={(e) => onInputChange('catatan_lanjutan', e.target.value)}
             className="bg-gray-700 text-white px-2 py-1 rounded w-full resize-none"
-            rows="2"
+            rows={2}
           />
         ) : (
           <span className="text-gray-100">{item.catatan_lanjutan || '-'}</span>
@@ -410,7 +505,7 @@ const KunjunganSmkTableRow = React.memo(({
 KunjunganSmkTableRow.displayName = 'KunjunganSmkTableRow';
 
 // Delete Confirmation Modal - Memoized
-const DeleteConfirmModal = React.memo(({ deleteConfirm, onConfirm, onCancel }) => {
+const DeleteConfirmModal = React.memo(({ deleteConfirm, onConfirm, onCancel }: DeleteConfirmModalProps) => {
   if (!deleteConfirm) return null;
 
   return (
@@ -445,20 +540,21 @@ DeleteConfirmModal.displayName = 'DeleteConfirmModal';
 
 // Main Dashboard Component
 const Dashboard = () => {
-  const [activeTab, setActiveTab] = useState('siswa');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [editingId, setEditingId] = useState(null);
-  const [editData, setEditData] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [deleteConfirm, setDeleteConfirm] = useState(null);
+  const [activeTab, setActiveTab] = useState<'siswa' | 'kunjungan-smk'>('siswa');
+  const [dateFrom, setDateFrom] = useState<string>('');
+  const [dateTo, setDateTo] = useState<string>('');
+  const [searchTerm, setSearchTerm] = useState<string>('');
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editSiswaData, setEditSiswaData] = useState<Partial<SiswaData>>({});
+  const [editKunjunganData, setEditKunjunganData] = useState<Partial<KunjunganSmkData>>({});
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<DeleteConfirmData | null>(null);
   const router = useRouter();
 
   // State for database data
-  const [siswaData, setSiswaData] = useState([]);
-  const [kunjunganSmkData, setKunjunganSmkData] = useState([]);
+  const [siswaData, setSiswaData] = useState<SiswaData[]>([]);
+  const [kunjunganSmkData, setKunjunganSmkData] = useState<KunjunganSmkData[]>([]);
 
   // Fetch data from API
   const fetchData = useCallback(async () => {
@@ -498,7 +594,8 @@ const Dashboard = () => {
       setSiswaData(siswaResult.data || siswaResult || []);
       setKunjunganSmkData(kunjunganSmkResult.data || kunjunganSmkResult || []);
     } catch (err) {
-      setError(err.message);
+      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+      setError(errorMessage);
       console.error('Error fetching data:', err);
     } finally {
       setLoading(false);
@@ -518,7 +615,7 @@ const Dashboard = () => {
   }), [siswaData, kunjunganSmkData]);
 
   // Memoized filter functions
-  const filterByDate = useCallback((data) => {
+  const filterByDate = useCallback((data: (SiswaData | KunjunganSmkData)[]) => {
     if (!dateFrom && !dateTo) return data;
     
     return data.filter(item => {
@@ -530,7 +627,7 @@ const Dashboard = () => {
     });
   }, [dateFrom, dateTo]);
 
-  const filterBySearch = useCallback((data, searchFields) => {
+  const filterBySearch = useCallback((data: any[], searchFields: string[]) => {
     if (!searchTerm) return data;
     
     return data.filter(item =>
@@ -552,17 +649,17 @@ const Dashboard = () => {
   }, [kunjunganSmkData, filterByDate, filterBySearch]);
 
   // Helper function to get the correct ID field based on active tab
-  const getItemId = useCallback((item) => {
-    if (activeTab === 'siswa') {
+  const getItemId = useCallback((item: SiswaData | KunjunganSmkData): number => {
+    if ('id_siswa' in item) {
       return item.id_siswa;
-    } else if (activeTab === 'kunjungan-smk') {
+    } else if ('id_kunjungan' in item) {
       return item.id_kunjungan;
     }
-    return null;
-  }, [activeTab]);
+    return 0;
+  }, []);
 
   // Format date for display
-  const formatDate = useCallback((dateString) => {
+  const formatDate = useCallback((dateString: string) => {
     return new Date(dateString).toLocaleDateString('id-ID', {
       year: 'numeric',
       month: 'short',
@@ -573,37 +670,51 @@ const Dashboard = () => {
   }, []);
 
   // Edit functions - All memoized with useCallback
-  const startEdit = useCallback((item) => {
+  const startEdit = useCallback((item: SiswaData | KunjunganSmkData) => {
     const itemId = getItemId(item);
     setEditingId(itemId);
-    setEditData({...item});
-  }, [getItemId]);
+    
+    if (activeTab === 'siswa') {
+      setEditSiswaData({...item as SiswaData});
+    } else if (activeTab === 'kunjungan-smk') {
+      setEditKunjunganData({...item as KunjunganSmkData});
+    }
+  }, [getItemId, activeTab]);
 
   const cancelEdit = useCallback(() => {
     setEditingId(null);
-    setEditData({});
+    setEditSiswaData({});
+    setEditKunjunganData({});
   }, []);
 
-  const handleInputChange = useCallback((field, value) => {
-    setEditData(prev => ({
-      ...prev,
-      [field]: value
-    }));
-  }, []);
+  const handleInputChange = useCallback((field: string, value: string) => {
+    if (activeTab === 'siswa') {
+      setEditSiswaData(prev => ({
+        ...prev,
+        [field]: value
+      }));
+    } else if (activeTab === 'kunjungan-smk') {
+      setEditKunjunganData(prev => ({
+        ...prev,
+        [field]: value
+      }));
+    }
+  }, [activeTab]);
 
   const saveEdit = useCallback(async () => {
     try {
       let endpoint = '';
       let id = editingId;
-
-      let dataToSend = { ...editData };
+      let dataToSend: any = {};
       
       switch(activeTab) {
         case 'siswa':
           endpoint = '/api/siswa';
+          dataToSend = { ...editSiswaData };
           break;
         case 'kunjungan-smk':
           endpoint = '/api/kunjungan-smk';
+          dataToSend = { ...editKunjunganData };
           break;
       }
 
@@ -623,15 +734,17 @@ const Dashboard = () => {
 
       await fetchData();
       setEditingId(null);
-      setEditData({});
+      setEditSiswaData({});
+      setEditKunjunganData({});
     } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
       console.error('Error updating data:', err);
-      alert(`Gagal memperbarui data: ${err.message}`);
+      alert(`Gagal memperbarui data: ${errorMessage}`);
     }
-  }, [editingId, editData, activeTab, fetchData]);
+  }, [editingId, editSiswaData, editKunjunganData, activeTab, fetchData]);
 
   // Delete functions
-  const deleteData = useCallback(async (id, type) => {
+  const deleteData = useCallback(async (id: number, type: string) => {
     try {
       let endpoint = '';
       
@@ -661,7 +774,7 @@ const Dashboard = () => {
     }
   }, [fetchData]);
 
-  const confirmDelete = useCallback((id, type, name) => {
+  const confirmDelete = useCallback((id: number, type: string, name: string) => {
     setDeleteConfirm({ id, type, name });
   }, []);
 
@@ -670,107 +783,107 @@ const Dashboard = () => {
   }, []);
 
   // Export to Excel functionality with proper column structure
-const exportToExcel = useCallback(() => {
-  let dataToExport = [];
-  let filename = '';
-  let headers = [];
-  
-  switch(activeTab) {
-    case 'siswa':
-      dataToExport = filteredSiswa;
-      filename = 'Data_Siswa';
-      headers = [
-        'ID',
-        'Uraian Kegiatan',
-        'Nama Siswa',
-        'Asal Sekolah',
-        'WhatsApp',
-        'Catatan',
-        'Status',
-        'Tanggal Dibuat'
-      ];
-      break;
-    case 'kunjungan-smk':
-      dataToExport = filteredKunjunganSmk;
-      filename = 'Data_Kunjungan_SMK';
-      headers = [
-        'ID',
-        'Platform',
-        'Uraian Kegiatan',
-        'Diterima Oleh',
-        'Tanggal Kunjungan',
-        'Catatan',
-        'Status',
-        'Tanggal Dibuat'
-      ];
-      break;
-  }
-
-  if (dataToExport.length === 0) {
-    alert('Tidak ada data untuk diekspor');
-    return;
-  }
-
-  // GUNAKAN TITIK KOMA SEBAGAI DELIMITER (untuk Excel Indonesia)
-  const delimiter = ';';
-  const csvRows = [];
-  
-  // Add headers
-  csvRows.push(headers.join(delimiter));
-  
-  // Add data rows
-  dataToExport.forEach(item => {
-    const row = [];
+  const exportToExcel = useCallback(() => {
+    let dataToExport: any[] = [];
+    let filename = '';
+    let headers: string[] = [];
     
-    if (activeTab === 'siswa') {
-      row.push(item.id_siswa || '');
-      row.push(item.uraian_kegiatan || '');
-      row.push(item.nama_siswa || '');
-      row.push(item.asal_sekolah || '');
-      row.push(item.no_whatsapp || '');
-      row.push(item.catatan_lanjutan || '');
-      row.push(item.status || '');
-      row.push(formatDate(item.created_at) || '');
-    } else if (activeTab === 'kunjungan-smk') {
-      row.push(item.id_kunjungan || '');
-      row.push(item.platform || '');
-      row.push(item.uraian_kegiatan || '');
-      row.push(item.diterima_oleh || '');
-      row.push(formatDate(item.tanggal_kunjungan) || '');
-      row.push(item.catatan_lanjutan || '');
-      row.push(item.status || '');
-      row.push(formatDate(item.created_at) || '');
+    switch(activeTab) {
+      case 'siswa':
+        dataToExport = filteredSiswa;
+        filename = 'Data_Siswa';
+        headers = [
+          'ID',
+          'Uraian Kegiatan',
+          'Nama Siswa',
+          'Asal Sekolah',
+          'WhatsApp',
+          'Catatan',
+          'Status',
+          'Tanggal Dibuat'
+        ];
+        break;
+      case 'kunjungan-smk':
+        dataToExport = filteredKunjunganSmk;
+        filename = 'Data_Kunjungan_SMK';
+        headers = [
+          'ID',
+          'Platform',
+          'Uraian Kegiatan',
+          'Diterima Oleh',
+          'Tanggal Kunjungan',
+          'Catatan',
+          'Status',
+          'Tanggal Dibuat'
+        ];
+        break;
     }
-    
-    // Escape delimiter, quotes, and newlines
-    const escapedRow = row.map(field => {
-      const str = String(field);
-      // Ganti delimiter atau karakter khusus dengan escape
-      if (str.includes(delimiter) || str.includes('"') || str.includes('\n')) {
-        return `"${str.replace(/"/g, '""')}"`;
-      }
-      return str;
-    });
-    
-    csvRows.push(escapedRow.join(delimiter));
-  });
 
-  const csvContent = csvRows.join('\n');
-  
-  // Add BOM untuk UTF-8 encoding yang proper
-  const BOM = '\uFEFF';
-  const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
-  
-  const link = document.createElement('a');
-  const url = URL.createObjectURL(blob);
-  link.setAttribute('href', url);
-  link.setAttribute('download', `${filename}_${new Date().toISOString().split('T')[0]}.csv`);
-  link.style.visibility = 'hidden';
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}, [activeTab, filteredSiswa, filteredKunjunganSmk, formatDate]);
+    if (dataToExport.length === 0) {
+      alert('Tidak ada data untuk diekspor');
+      return;
+    }
+
+    // GUNAKAN TITIK KOMA SEBAGAI DELIMITER (untuk Excel Indonesia)
+    const delimiter = ';';
+    const csvRows: string[] = [];
+    
+    // Add headers
+    csvRows.push(headers.join(delimiter));
+    
+    // Add data rows
+    dataToExport.forEach(item => {
+      const row: string[] = [];
+      
+      if (activeTab === 'siswa' && 'id_siswa' in item) {
+        row.push(String(item.id_siswa || ''));
+        row.push(String(item.uraian_kegiatan || ''));
+        row.push(String(item.nama_siswa || ''));
+        row.push(String(item.asal_sekolah || ''));
+        row.push(String(item.no_whatsapp || ''));
+        row.push(String(item.catatan_lanjutan || ''));
+        row.push(String(item.status || ''));
+        row.push(formatDate(item.created_at) || '');
+      } else if (activeTab === 'kunjungan-smk' && 'id_kunjungan' in item) {
+        row.push(String(item.id_kunjungan || ''));
+        row.push(String(item.platform || ''));
+        row.push(String(item.uraian_kegiatan || ''));
+        row.push(String(item.diterima_oleh || ''));
+        row.push(formatDate(item.tanggal_kunjungan) || '');
+        row.push(String(item.catatan_lanjutan || ''));
+        row.push(String(item.status || ''));
+        row.push(formatDate(item.created_at) || '');
+      }
+      
+      // Escape delimiter, quotes, and newlines
+      const escapedRow = row.map(field => {
+        const str = String(field);
+        // Ganti delimiter atau karakter khusus dengan escape
+        if (str.includes(delimiter) || str.includes('"') || str.includes('\n')) {
+          return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+      });
+      
+      csvRows.push(escapedRow.join(delimiter));
+    });
+
+    const csvContent = csvRows.join('\n');
+    
+    // Add BOM untuk UTF-8 encoding yang proper
+    const BOM = '\uFEFF';
+    const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
+    
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${filename}_${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }, [activeTab, filteredSiswa, filteredKunjunganSmk, formatDate]);
 
   // Reset filter function
   const resetFilters = useCallback(() => {
@@ -826,6 +939,9 @@ const exportToExcel = useCallback(() => {
             <p className="text-gray-400 mt-2">Sistem Manajemen Data Siswa dan Kunjungan</p>
           </div>
           <div className="flex items-center space-x-4">
+            <Link href="/dana-investasi" className="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors">
+              <span>Dana Investasi</span>
+            </Link>
             <a
               href="https://docs.google.com/spreadsheets/d/1GJnHLYgdjyc4Vj7bgUqQ7DOwDrj3bFcxuWn72bt9s6E/edit?pli=1&gid=271178149#gid=271178149"
               target="_blank"
@@ -994,7 +1110,7 @@ const exportToExcel = useCallback(() => {
             <SiswaTable 
               data={filteredSiswa}
               editingId={editingId}
-              editData={editData}
+              editData={editSiswaData}
               onStartEdit={startEdit}
               onSaveEdit={saveEdit}
               onCancelEdit={cancelEdit}
@@ -1009,7 +1125,7 @@ const exportToExcel = useCallback(() => {
             <KunjunganSmkTable 
               data={filteredKunjunganSmk}
               editingId={editingId}
-              editData={editData}
+              editData={editKunjunganData}
               onStartEdit={startEdit}
               onSaveEdit={saveEdit}
               onCancelEdit={cancelEdit}

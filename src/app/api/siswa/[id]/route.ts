@@ -5,15 +5,16 @@ import { PrismaClient } from '../../../../generated/prisma';
 const prisma = new PrismaClient();
 
 interface RouteParams {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 // GET /api/siswa/[id] - Get siswa by ID
 export async function GET(request: NextRequest, { params }: RouteParams) {
   try {
-    const id = parseInt(params.id);
+    const { id: idParam } = await params;
+    const id = parseInt(idParam);
     
     if (isNaN(id)) {
       return NextResponse.json(
@@ -42,13 +43,16 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       { error: 'Failed to fetch siswa' },
       { status: 500 }
     );
+  } finally {
+    await prisma.$disconnect();
   }
 }
 
 // PUT /api/siswa/[id] - Update siswa
 export async function PUT(request: NextRequest, { params }: RouteParams) {
   try {
-    const id = parseInt(params.id);
+    const { id: idParam } = await params;
+    const id = parseInt(idParam);
     
     if (isNaN(id)) {
       return NextResponse.json(
@@ -123,13 +127,16 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       { error: 'Failed to update siswa' },
       { status: 500 }
     );
+  } finally {
+    await prisma.$disconnect();
   }
 }
 
 // DELETE /api/siswa/[id] - Delete siswa
 export async function DELETE(request: NextRequest, { params }: RouteParams) {
   try {
-    const id = parseInt(params.id);
+    const { id: idParam } = await params;
+    const id = parseInt(idParam);
     
     if (isNaN(id)) {
       return NextResponse.json(
@@ -164,5 +171,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
       { error: 'Failed to delete siswa' },
       { status: 500 }
     );
+  } finally {
+    await prisma.$disconnect();
   }
 }

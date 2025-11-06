@@ -19,7 +19,7 @@ export const {
 
 // Export fungsi untuk email verification
 export const verifyEmail = authClient.emailOtp.verifyEmail
-export const sendVerificationEmail = authClient.emailOtp.sendVerificationEmail
+export const sendVerificationEmail = authClient.emailOtp.sendVerificationOtp
 
 // Export fungsi untuk 2FA
 export const twoFactor = authClient.twoFactor
